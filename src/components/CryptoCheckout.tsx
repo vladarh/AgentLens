@@ -1,128 +1,127 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useUser } from '@/hooks/useUser';
-import { CryptoCheckout } from '@/components/CryptoCheckout';
 
-export default function PricingPage() {
-  const { user, plan } = useUser();
-  const router = useRouter();
-  const [checkoutPlan, setCheckoutPlan] = useState<'PRO' | 'UNLIMITED' | null>(null);
+interface CryptoCheckoutProps {
+  plan: 'PRO' | 'UNLIMITED';
+  price: number;
+  onClose?: () => void;
+}
 
-  const handleUpgrade = (selectedPlan: 'PRO' | 'UNLIMITED') => {
-    if (!user) {
-      router.push('/login');
-      return;
+export function CryptoCheckout({ plan, price, onClose }: CryptoCheckoutProps) {
+  const [paymentData, setPaymentData] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const initiatePayment = async () => {
+    setIsLoading(true);
+    setError(null);
+    
+    try {
+      const res = await fetch('/api/checkout/crypto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan }),
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to create payment');
+      }
+      
+      setPaymentData(data);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
     }
-    setCheckoutPlan(selectedPlan);
   };
 
-  return (
-    <main className="min-h-screen bg-gray-900 text-white">
-      <nav className="border-b border-gray-800">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/" className="text-xl font-bold">🔍 AgentLens</Link>
-          <Link 
-            href={user ? '/dashboard' : '/login'}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg transition"
+  const copyAddress = async () => {
+    await navigator.clipboard.writeText(paymentData.address);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  if (paymentData) {
+    return (
+      <div className="p-6 bg-gray-800 rounded-xl border border-gray-700">
+        <div className="text-center mb-6">
+          <div className="text-4xl mb-2">💳</div>
+          <h3 className="text-xl font-bold">Complete Payment</h3>
+          <p className="text-gray-400 text-sm">Send exactly this amount</p>
+        </div>
+        
+        <div className="bg-gray-700 p-4 rounded-lg mb-4 text-center">
+          <div className="text-sm text-gray-400 mb-1">Amount</div>
+          <div className="text-3xl font-bold text-green-400">{paymentData.amount} USDC</div>
+          <div className="text-sm text-gray-400">{paymentData.network} Network</div>
+        </div>
+
+        <div className="bg-gray-700 p-4 rounded-lg mb-4">
+          <div className="text-sm text-gray-400 mb-2">Send to:</div>
+          <div className="font-mono text-sm break-all bg-gray-800 p-3 rounded">
+            {paymentData.address}
+          </div>
+        </div>
+
+        <button
+          onClick={copyAddress}
+          className={`w-full py-3 rounded-lg font-medium transition mb-4 ${
+            copied 
+              ? 'bg-green-600 text-white' 
+              : 'bg-blue-600 hover:bg-blue-500 text-white'
+          }`}
+        >
+          {copied ? '✓ Copied!' : '📋 Copy Address'}
+        </button>
+
+        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 text-sm">
+          <div className="font-medium text-yellow-400 mb-2">⚠️ Important:</div>
+          <ul className="text-yellow-200/80 space-y-1">
+            <li>• Send exactly {paymentData.amount} USDC</li>
+            <li>• Use Base network only</li>
+            <li>• Account upgraded within 24h</li>
+          </ul>
+        </div>
+
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="w-full mt-4 py-2 text-gray-400 hover:text-white transition"
           >
-            {user ? 'Dashboard' : 'Sign In'}
-          </Link>
-        </div>
-      </nav>
-
-      <section className="max-w-5xl mx-auto px-4 py-20">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold mb-4">Simple Pricing</h1>
-          <p className="text-gray-400 text-lg">Pay with crypto. Upgrade instantly.</p>
-        </div>
-
-        {checkoutPlan && (
-          <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-            <div className="max-w-md w-full">
-              <CryptoCheckout 
-                plan={checkoutPlan} 
-                price={checkoutPlan === 'PRO' ? 9 : 29}
-                onClose={() => setCheckoutPlan(null)}
-              />
-            </div>
-          </div>
+            Done
+          </button>
         )}
+      </div>
+    );
+  }
 
-        <div className="grid md:grid-cols-3 gap-8">
-          <div className="p-8 bg-gray-800 rounded-2xl border border-gray-700">
-            <h3 className="text-xl font-bold mb-2">Free</h3>
-            <div className="mb-6">
-              <span className="text-4xl font-bold">$0</span>
-            </div>
-            <ul className="space-y-3 mb-8">
-              {['5 agents tracked', '24h data only', 'Basic metrics'].map((f, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span>
-                  <span className="text-gray-300">{f}</span>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href={user ? '/dashboard' : '/login'}
-              className="block text-center py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-medium transition"
-            >
-              {plan === 'FREE' ? 'Current Plan' : 'Get Started'}
-            </Link>
-          </div>
+  return (
+    <div className="p-6 bg-gray-800 rounded-xl border border-gray-700 text-center">
+      <div className="text-4xl mb-4">🔐</div>
+      <h3 className="text-xl font-bold mb-2">Upgrade to {plan}</h3>
+      <p className="text-gray-400 mb-6">Pay with crypto</p>
+      
+      <div className="text-3xl font-bold mb-6">
+        ${price} <span className="text-lg text-gray-400">USDC</span>
+      </div>
 
-          <div className="p-8 bg-gradient-to-b from-blue-600/20 to-purple-600/20 rounded-2xl border-2 border-blue-500 relative">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-blue-600 text-xs font-medium rounded-full">
-              POPULAR
-            </div>
-            <h3 className="text-xl font-bold mb-2">Pro</h3>
-            <div className="mb-6">
-              <span className="text-4xl font-bold">$9</span>
-              <span className="text-gray-400">/month</span>
-            </div>
-            <ul className="space-y-3 mb-8">
-              {['50 agents tracked', '30-day history', 'Price alerts', 'Revenue tracking'].map((f, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span>
-                  <span className="text-gray-300">{f}</span>
-                </li>
-              ))}
-            </ul>
-            <button
-              onClick={() => handleUpgrade('PRO')}
-              disabled={plan === 'PRO'}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-medium transition disabled:opacity-50"
-            >
-              {plan === 'PRO' ? 'Current Plan' : 'Upgrade — 9 USDC'}
-            </button>
-          </div>
-
-          <div className="p-8 bg-gray-800 rounded-2xl border border-gray-700">
-            <h3 className="text-xl font-bold mb-2">Unlimited</h3>
-            <div className="mb-6">
-              <span className="text-4xl font-bold">$29</span>
-              <span className="text-gray-400">/month</span>
-            </div>
-            <ul className="space-y-3 mb-8">
-              {['Unlimited agents', '90-day history', 'Unlimited alerts', 'API access'].map((f, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span>
-                  <span className="text-gray-300">{f}</span>
-                </li>
-              ))}
-            </ul>
-            <button
-              onClick={() => handleUpgrade('UNLIMITED')}
-              disabled={plan === 'UNLIMITED'}
-              className="w-full py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-medium transition disabled:opacity-50"
-            >
-              {plan === 'UNLIMITED' ? 'Current Plan' : 'Upgrade — 29 USDC'}
-            </button>
-          </div>
+      {error && (
+        <div className="mb-4 p-3 bg-red-500/20 text-red-400 rounded-lg text-sm">
+          {error}
         </div>
-      </section>
-    </main>
+      )}
+
+      <button
+        onClick={initiatePayment}
+        disabled={isLoading}
+        className="w-full py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-medium transition disabled:opacity-50"
+      >
+        {isLoading ? 'Loading...' : `Pay ${price} USDC`}
+      </button>
+    </div>
   );
 }
