@@ -7,6 +7,11 @@ import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/hooks/useUser';
 import { Agent } from '@/types/database';
 
+
+interface TrackedAgent {
+  agent_id: string;
+}
+
 export default function DashboardPage() {
   const { user, isLoading: userLoading, signOut, plan, limits } = useUser();
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -15,6 +20,7 @@ export default function DashboardPage() {
   const [platform, setPlatform] = useState('all');
   const [sort, setSort] = useState('market_cap');
   const router = useRouter();
+  
   const supabase = createClient();
 
   useEffect(() => {
@@ -25,7 +31,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!user) return;
+      if (!user || !supabase) return;
       setIsLoading(true);
 
       let query = supabase.from('agents').select('*');
@@ -42,15 +48,16 @@ export default function DashboardPage() {
         .select('agent_id')
         .eq('user_id', user.id);
       
-      setTrackedIds((tracked || []).map(t => t.agent_id));
+      setTrackedIds((tracked || []).map((t: TrackedAgent) => t.agent_id));
+
       setIsLoading(false);
     };
 
     fetchData();
-  }, [user, platform, sort]);
+  }, [user, platform, sort, supabase]);
 
   const trackAgent = async (agentId: string) => {
-    if (!user) return;
+    if (!user || !supabase) return;
     if (trackedIds.length >= limits.trackedAgents) {
       alert(`Upgrade to track more than ${limits.trackedAgents} agents`);
       return;
@@ -66,7 +73,7 @@ export default function DashboardPage() {
   };
 
   const untrackAgent = async (agentId: string) => {
-    if (!user) return;
+    if (!user || !supabase) return;
 
     await supabase
       .from('tracked_agents')

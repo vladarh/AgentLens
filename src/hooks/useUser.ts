@@ -30,7 +30,8 @@ export function useUser() {
     getUser();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
+      async (_event: string, session: any) => {
+
         setUser(session?.user ?? null);
         if (session?.user) {
           const { data: profile } = await supabase
