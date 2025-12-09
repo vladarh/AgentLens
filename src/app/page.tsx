@@ -7,7 +7,7 @@ export default function Home() {
       {/* Navigation */}
       <nav className="border-b border-gray-800">
         <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="text-xl font-bold">🔍 AgentTracker</div>
+          <div className="text-xl font-bold">🔍 AgentLens</div>
           <div className="flex gap-4">
             <Link 
               href="/pricing" 
@@ -117,7 +117,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="border-t border-gray-800 py-8">
         <div className="max-w-6xl mx-auto px-4 text-center text-gray-500">
-          <p>© 2024 AgentTracker. Built for the AI agent economy.</p>
+          <p>© 2024 AgentLens. Built for the AI agent economy.</p>
         </div>
       </footer>
     </main>

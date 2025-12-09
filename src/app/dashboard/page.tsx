@@ -43,7 +43,7 @@ export default function DashboardPage() {
       {/* Navigation */}
       <nav className="border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/" className="text-xl font-bold">🔍 AgentTracker</Link>
+          <Link href="/" className="text-xl font-bold">🔍 AgentLens</Link>
           <div className="flex items-center gap-4">
             <span className="text-sm text-gray-400">
               Plan: <span className="text-white">{user.plan}</span>

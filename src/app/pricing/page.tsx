@@ -10,7 +10,7 @@ export default function PricingPage() {
       {/* Navigation */}
       <nav className="border-b border-gray-800">
         <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/" className="text-xl font-bold">🔍 AgentTracker</Link>
+          <Link href="/" className="text-xl font-bold">🔍 AgentLens</Link>
           <Link 
             href="/dashboard" 
             className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg transition"
